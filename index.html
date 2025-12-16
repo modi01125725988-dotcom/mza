@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة دراسية - الصفحة الرئيسية</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1>منصة دراسية</h1>
+                    <p>منظمة ومرتبة للمذاكرة</p>
+                </div>
+            </div>
+            <a href="login.html" class="btn btn-primary">
+                <i class="fas fa-user-shield"></i>
+                دخول الأدمن
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="text-center mb-4">
+            <h2 style="font-size: 2rem; color: var(--text-primary); margin-bottom: 8px;">
+                المواد الدراسية
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 1.1rem;">
+                اختر المادة للوصول إلى المحاضرات والامتحانات
+            </p>
+        </div>
+
+        <!-- Subjects Grid -->
+        <div id="subjectsGrid" class="subjects-grid">
+            <!-- سيتم إضافة المواد هنا ديناميكياً -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state hidden">
+            <i class="fas fa-book-open"></i>
+            <p>لا توجد مواد دراسية حالياً</p>
+            <p style="font-size: 0.9rem; margin-top: 8px;">سيقوم الأدمن بإضافة المواد قريباً</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 منصة دراسية - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // تحميل المواد عند فتح الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSubjects();
+        });
+
+        function loadSubjects() {
+            const subjects = getSubjects();
+            const grid = document.getElementById('subjectsGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (subjects.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            
+            grid.innerHTML = subjects.map(subject => `
+                <div class="subject-card">
+                    <div class="subject-header">
+                        <div class="subject-icon">
+                            <i class="${subject.icon}"></i>
+                        </div>
+                        <div class="subject-title">
+                            <h3>${subject.name}</h3>
+                        </div>
+                    </div>
+                    <div class="subject-sections">
+                        <a href="subject.html?id=${subject.id}&section=lectures" class="section-btn">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <span>المحاضرات</span>
+                        </a>
+                        <a href="subject.html?id=${subject.id}&section=sections" class="section-btn">
+                            <i class="fas fa-users"></i>
+                            <span>السكاشن</span>
+                        </a>
+                        <a href="subject.html?id=${subject.id}&section=quizzes" class="section-btn">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>الكويزات</span>
+                        </a>
+                        <a href="subject.html?id=${subject.id}&section=midterm" class="section-btn">
+                            <i class="fas fa-file-alt"></i>
+                            <span>الميدتيرم</span>
+                        </a>
+                        <a href="subject.html?id=${subject.id}&section=final" class="section-btn">
+                            <i class="fas fa-certificate"></i>
+                            <span>الفاينل</span>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

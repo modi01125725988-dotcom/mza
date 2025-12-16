@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الأدمن</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div>
+                    <h1>لوحة تحكم الأدمن</h1>
+                    <p>إدارة المواد والمحتوى الدراسي</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <a href="index.html" class="btn btn-secondary">
+                    <i class="fas fa-home"></i>
+                    الصفحة الرئيسية
+                </a>
+                <button onclick="logout()" class="btn btn-danger">
+                    <i class="fas fa-sign-out-alt"></i>
+                    تسجيل الخروج
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="admin-header">
+            <h2>إدارة المواد الدراسية</h2>
+            <div class="admin-actions">
+                <button onclick="openAddSubjectModal()" class="btn btn-success">
+                    <i class="fas fa-plus"></i>
+                    إضافة مادة جديدة
+                </button>
+            </div>
+        </div>
+
+        <!-- Subjects List -->
+        <div class="admin-card">
+            <h3>قائمة المواد</h3>
+            <div id="subjectsList" class="subjects-list">
+                <!-- سيتم إضافة المواد هنا ديناميكياً -->
+            </div>
+            <div id="emptyState" class="empty-state hidden">
+                <i class="fas fa-folder-open"></i>
+                <p>لا توجد مواد بعد</p>
+                <button onclick="openAddSubjectModal()" class="btn btn-primary mt-2">
+                    <i class="fas fa-plus"></i>
+                    إضافة مادة جديدة
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Subject Modal -->
+    <div id="subjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">إضافة مادة جديدة</h3>
+                <button onclick="closeModal()" class="close-modal">&times;</button>
+            </div>
+            <form id="subjectForm" onsubmit="handleSubjectSubmit(event)">
+                <input type="hidden" id="subjectId">
+                <div class="form-group">
+                    <label for="subjectName">
+                        <i class="fas fa-book"></i>
+                        اسم المادة
+                    </label>
+                    <input 
+                        type="text" 
+                        id="subjectName" 
+                        class="form-control" 
+                        placeholder="مثال: الرياضيات"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="subjectIcon">
+                        <i class="fas fa-icons"></i>
+                        اختر الأيقونة
+                    </label>
+                    <select id="subjectIcon" class="form-control" required>
+                        <option value="">اختر أيقونة...</option>
+                        <option value="fas fa-calculator">آلة حاسبة (رياضيات)</option>
+                        <option value="fas fa-flask">دورق (كيمياء)</option>
+                        <option value="fas fa-atom">ذرة (فيزياء)</option>
+                        <option value="fas fa-dna">DNA (أحياء)</option>
+                        <option value="fas fa-book">كتاب (عام)</option>
+                        <option value="fas fa-globe">كرة أرضية (جغرافيا)</option>
+                        <option value="fas fa-landmark">معلم (تاريخ)</option>
+                        <option value="fas fa-language">لغة (لغات)</option>
+                        <option value="fas fa-laptop-code">كمبيوتر (برمجة)</option>
+                        <option value="fas fa-pen-fancy">قلم (كتابة)</option>
+                        <option value="fas fa-brain">دماغ (علوم عقلية)</option>
+                        <option value="fas fa-chart-line">رسم بياني (إحصاء)</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">
+                        <i class="fas fa-save"></i>
+                        حفظ
+                    </button>
+                    <button type="button" onclick="closeModal()" class="btn btn-secondary" style="flex: 1;">
+                        <i class="fas fa-times"></i>
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 منصة دراسية - لوحة تحكم الأدمن</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // التحقق من تسجيل الدخول عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            loadSubjectsAdmin();
+        });
+
+        // تحميل المواد في لوحة التحكم
+        function loadSubjectsAdmin() {
+            const subjects = getSubjects();
+            const list = document.getElementById('subjectsList');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (subjects.length === 0) {
+                list.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            
+            list.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            
+            list.innerHTML = subjects.map((subject, index) => `
+                <div class="subject-item">
+                    <div class="subject-info">
+                        <i class="${subject.icon}" style="font-size: 2rem; color: var(--primary-color);"></i>
+                        <h4>${subject.name}</h4>
+                    </div>
+                    <div class="subject-controls">
+                        ${index > 0 ? `<button onclick="moveSubject('${subject.id}', 'up')" class="icon-btn move" title="رفع للأعلى">
+                            <i class="fas fa-arrow-up"></i>
+                        </button>` : ''}
+                        ${index < subjects.length - 1 ? `<button onclick="moveSubject('${subject.id}', 'down')" class="icon-btn move" title="خفض للأسفل">
+                            <i class="fas fa-arrow-down"></i>
+                        </button>` : ''}
+                        <button onclick="openManageSubject('${subject.id}')" class="icon-btn" title="إدارة المحتوى">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <button onclick="openEditSubject('${subject.id}')" class="icon-btn edit" title="تعديل">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteSubject('${subject.id}')" class="icon-btn delete" title="حذف">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // فتح نافذة إضافة مادة
+        function openAddSubjectModal() {
+            document.getElementById('modalTitle').textContent = 'إضافة مادة جديدة';
+            document.getElementById('subjectForm').reset();
+            document.getElementById('subjectId').value = '';
+            document.getElementById('subjectModal').classList.add('show');
+        }
+
+        // فتح نافذة تعديل مادة
+        function openEditSubject(id) {
+            const subject = getSubjectById(id);
+            if (!subject) return;
+            
+            document.getElementById('modalTitle').textContent = 'تعديل المادة';
+            document.getElementById('subjectId').value = subject.id;
+            document.getElementById('subjectName').value = subject.name;
+            document.getElementById('subjectIcon').value = subject.icon;
+            document.getElementById('subjectModal').classList.add('show');
+        }
+
+        // حفظ المادة (إضافة أو تعديل)
+        function handleSubjectSubmit(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('subjectId').value;
+            const name = document.getElementById('subjectName').value;
+            const icon = document.getElementById('subjectIcon').value;
+            
+            if (id) {
+                // تعديل مادة موجودة
+                updateSubject(id, { name, icon });
+            } else {
+                // إضافة مادة جديدة
+                addSubject(name, icon);
+            }
+            
+            closeModal();
+            loadSubjectsAdmin();
+        }
+
+        // حذف مادة
+        function deleteSubject(id) {
+            const subject = getSubjectById(id);
+            if (!subject) return;
+            
+            if (confirm(`هل أنت متأكد من حذف مادة "${subject.name}"؟\nسيتم حذف جميع المحتوى المرتبط بها.`)) {
+                removeSubject(id);
+                loadSubjectsAdmin();
+            }
+        }
+
+        // تحريك المادة (رفع أو خفض)
+        function moveSubject(id, direction) {
+            const subjects = getSubjects();
+            const index = subjects.findIndex(s => s.id === id);
+            
+            if (index === -1) return;
+            
+            if (direction === 'up' && index > 0) {
+                [subjects[index], subjects[index - 1]] = [subjects[index - 1], subjects[index]];
+            } else if (direction === 'down' && index < subjects.length - 1) {
+                [subjects[index], subjects[index + 1]] = [subjects[index + 1], subjects[index]];
+            }
+            
+            localStorage.setItem('subjects', JSON.stringify(subjects));
+            loadSubjectsAdmin();
+        }
+
+        // فتح صفحة إدارة محتوى المادة
+        function openManageSubject(id) {
+            window.location.href = `subject.html?id=${id}&admin=true`;
+        }
+
+        // إغلاق النافذة المنبثقة
+        function closeModal() {
+            document.getElementById('subjectModal').classList.remove('show');
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                localStorage.removeItem('isAdminLoggedIn');
+                localStorage.removeItem('loginTime');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // إغلاق النافذة عند الضغط خارجها
+        window.onclick = function(event) {
+            const modal = document.getElementById('subjectModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

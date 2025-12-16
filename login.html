@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل دخول الأدمن</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <i class="fas fa-user-shield"></i>
+                <h2>تسجيل دخول الأدمن</h2>
+                <p>أدخل بيانات الدخول للوصول إلى لوحة التحكم</p>
+            </div>
+
+            <div id="errorAlert" class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="errorMessage">البيانات المدخلة غير صحيحة</span>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i>
+                        كلمة المرور
+                    </label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        class="form-control" 
+                        placeholder="أدخل كلمة المرور"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="code">
+                        <i class="fas fa-key"></i>
+                        الكود
+                    </label>
+                    <input 
+                        type="text" 
+                        id="code" 
+                        class="form-control" 
+                        placeholder="أدخل الكود"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-success btn-block">
+                    <i class="fas fa-sign-in-alt"></i>
+                    تسجيل الدخول
+                </button>
+
+                <div class="text-center mt-3">
+                    <a href="index.html" style="color: var(--text-secondary); text-decoration: none;">
+                        <i class="fas fa-arrow-right"></i>
+                        العودة للصفحة الرئيسية
+                    </a>
+                </div>
+            </form>
+
+            <div style="margin-top: 24px; padding: 16px; background: var(--bg-color); border-radius: 8px; text-align: center;">
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px;">
+                    <i class="fas fa-info-circle"></i>
+                    معلومات الدخول
+                </p>
+                <p style="color: var(--text-primary); font-size: 0.85rem;">
+                    Password: <strong>202510040</strong>
+                </p>
+                <p style="color: var(--text-primary); font-size: 0.85rem;">
+                    Code: <strong>poiulkjhm</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const password = document.getElementById('password').value;
+            const code = document.getElementById('code').value;
+            const errorAlert = document.getElementById('errorAlert');
+            
+            // بيانات الدخول الصحيحة
+            const ADMIN_PASSWORD = '202510040';
+            const ADMIN_CODE = 'poiulkjhm';
+            
+            // التحقق من البيانات
+            if (password === ADMIN_PASSWORD && code === ADMIN_CODE) {
+                // حفظ حالة تسجيل الدخول
+                localStorage.setItem('isAdminLoggedIn', 'true');
+                localStorage.setItem('loginTime', new Date().getTime());
+                
+                // عرض رسالة نجاح
+                errorAlert.className = 'alert alert-success show';
+                errorAlert.innerHTML = '<i class="fas fa-check-circle"></i> تم تسجيل الدخول بنجاح! جاري التحويل...';
+                
+                // الانتقال إلى لوحة التحكم
+                setTimeout(() => {
+                    window.location.href = 'admin.html';
+                }, 1000);
+            } else {
+                // عرض رسالة خطأ
+                errorAlert.className = 'alert alert-danger show';
+                errorAlert.innerHTML = '<i class="fas fa-exclamation-triangle"></i> كلمة المرور أو الكود غير صحيحة!';
+                
+                // إخفاء الرسالة بعد 3 ثوان
+                setTimeout(() => {
+                    errorAlert.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // التحقق من تسجيل الدخول عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            if (isAdminLoggedIn()) {
+                window.location.href = 'admin.html';
+            }
+        });
+    </script>
+</body>
+</html>

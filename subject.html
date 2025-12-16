@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محتوى المادة</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div>
+                    <h1 id="headerTitle">محتوى المادة</h1>
+                    <p id="headerSubtitle">عرض المحتوى الدراسي</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <a href="index.html" class="btn btn-secondary">
+                    <i class="fas fa-home"></i>
+                    الرئيسية
+                </a>
+                <a href="admin.html" id="adminBtn" class="btn btn-primary hidden">
+                    <i class="fas fa-user-shield"></i>
+                    لوحة التحكم
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Subject Info -->
+        <div class="subject-content-header">
+            <div class="subject-content-info">
+                <i id="subjectIcon" class="fas fa-book"></i>
+                <h2 id="subjectName">اسم المادة</h2>
+            </div>
+            <button id="addContentBtn" onclick="openAddContentModal()" class="btn btn-success hidden">
+                <i class="fas fa-plus"></i>
+                إضافة محتوى
+            </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tabs-nav">
+                <button class="tab-btn active" onclick="switchTab('lectures')">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    المحاضرات
+                </button>
+                <button class="tab-btn" onclick="switchTab('sections')">
+                    <i class="fas fa-users"></i>
+                    السكاشن
+                </button>
+                <button class="tab-btn" onclick="switchTab('quizzes')">
+                    <i class="fas fa-clipboard-list"></i>
+                    الكويزات
+                </button>
+                <button class="tab-btn" onclick="switchTab('midterm')">
+                    <i class="fas fa-file-alt"></i>
+                    الميدتيرم
+                </button>
+                <button class="tab-btn" onclick="switchTab('final')">
+                    <i class="fas fa-certificate"></i>
+                    الفاينل
+                </button>
+            </div>
+
+            <!-- Lectures Tab -->
+            <div id="lectures" class="tab-content active">
+                <div id="lecturesList" class="content-list">
+                    <!-- سيتم إضافة المحاضرات هنا -->
+                </div>
+                <div id="lecturesEmpty" class="empty-state hidden">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <p>لا توجد محاضرات بعد</p>
+                </div>
+            </div>
+
+            <!-- Sections Tab -->
+            <div id="sections" class="tab-content">
+                <div id="sectionsList" class="content-list">
+                    <!-- سيتم إضافة السكاشن هنا -->
+                </div>
+                <div id="sectionsEmpty" class="empty-state hidden">
+                    <i class="fas fa-users"></i>
+                    <p>لا توجد سكاشن بعد</p>
+                </div>
+            </div>
+
+            <!-- Quizzes Tab -->
+            <div id="quizzes" class="tab-content">
+                <div id="quizzesList" class="content-list">
+                    <!-- سيتم إضافة الكويزات هنا -->
+                </div>
+                <div id="quizzesEmpty" class="empty-state hidden">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p>لا توجد كويزات بعد</p>
+                </div>
+            </div>
+
+            <!-- Midterm Tab -->
+            <div id="midterm" class="tab-content">
+                <div id="midtermList" class="content-list">
+                    <!-- سيتم إضافة امتحانات الميدتيرم هنا -->
+                </div>
+                <div id="midtermEmpty" class="empty-state hidden">
+                    <i class="fas fa-file-alt"></i>
+                    <p>لا توجد امتحانات ميدتيرم بعد</p>
+                </div>
+            </div>
+
+            <!-- Final Tab -->
+            <div id="final" class="tab-content">
+                <div id="finalList" class="content-list">
+                    <!-- سيتم إضافة امتحانات الفاينل هنا -->
+                </div>
+                <div id="finalEmpty" class="empty-state hidden">
+                    <i class="fas fa-certificate"></i>
+                    <p>لا توجد امتحانات فاينل بعد</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Content Modal -->
+    <div id="contentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="contentModalTitle">إضافة محتوى جديد</h3>
+                <button onclick="closeContentModal()" class="close-modal">&times;</button>
+            </div>
+            <form id="contentForm" onsubmit="handleContentSubmit(event)">
+                <input type="hidden" id="contentId">
+                <input type="hidden" id="contentSection">
+                
+                <div class="form-group">
+                    <label for="contentTitle">
+                        <i class="fas fa-heading"></i>
+                        العنوان
+                    </label>
+                    <input 
+                        type="text" 
+                        id="contentTitle" 
+                        class="form-control" 
+                        placeholder="مثال: المحاضرة الأولى"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="contentLink">
+                        <i class="fas fa-link"></i>
+                        الرابط
+                    </label>
+                    <input 
+                        type="url" 
+                        id="contentLink" 
+                        class="form-control" 
+                        placeholder="https://example.com/file.pdf"
+                        required
+                    >
+                    <small style="color: var(--text-secondary); display: block; margin-top: 8px;">
+                        <i class="fas fa-info-circle"></i>
+                        أدخل رابط الملف (PDF, Drive, YouTube, إلخ)
+                    </small>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">
+                        <i class="fas fa-save"></i>
+                        حفظ
+                    </button>
+                    <button type="button" onclick="closeContentModal()" class="btn btn-secondary" style="flex: 1;">
+                        <i class="fas fa-times"></i>
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 منصة دراسية - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let currentSubjectId = null;
+        let currentSection = 'lectures';
+        let isAdmin = false;
+
+        // تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // الحصول على معاملات URL
+            const urlParams = new URLSearchParams(window.location.search);
+            currentSubjectId = urlParams.get('id');
+            const sectionParam = urlParams.get('section');
+            const adminParam = urlParams.get('admin');
+            
+            if (!currentSubjectId) {
+                alert('لم يتم تحديد المادة');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // التحقق من وضع الأدمن
+            isAdmin = adminParam === 'true' && isAdminLoggedIn();
+            
+            if (isAdmin) {
+                document.getElementById('adminBtn').classList.remove('hidden');
+                document.getElementById('addContentBtn').classList.remove('hidden');
+                document.getElementById('headerSubtitle').textContent = 'إدارة المحتوى الدراسي';
+            }
+            
+            // تحميل بيانات المادة
+            loadSubjectData();
+            
+            // التبديل إلى القسم المطلوب
+            if (sectionParam) {
+                switchTab(sectionParam);
+            } else {
+                loadSectionContent('lectures');
+            }
+        });
+
+        // تحميل بيانات المادة
+        function loadSubjectData() {
+            const subject = getSubjectById(currentSubjectId);
+            if (!subject) {
+                alert('المادة غير موجودة');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            document.getElementById('subjectName').textContent = subject.name;
+            document.getElementById('subjectIcon').className = subject.icon;
+            document.getElementById('headerTitle').textContent = subject.name;
+        }
+
+        // التبديل بين التبويبات
+        function switchTab(section) {
+            // إزالة active من جميع الأزرار والمحتوى
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // إضافة active للتبويب المحدد
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const sectionIndex = ['lectures', 'sections', 'quizzes', 'midterm', 'final'].indexOf(section);
+            if (sectionIndex !== -1 && tabButtons[sectionIndex]) {
+                tabButtons[sectionIndex].classList.add('active');
+            }
+            
+            const tabContent = document.getElementById(section);
+            if (tabContent) {
+                tabContent.classList.add('active');
+            }
+            
+            currentSection = section;
+            loadSectionContent(section);
+        }
+
+        // تحميل محتوى القسم
+        function loadSectionContent(section) {
+            const contents = getSubjectContents(currentSubjectId, section);
+            const listElement = document.getElementById(section + 'List');
+            const emptyElement = document.getElementById(section + 'Empty');
+            
+            if (contents.length === 0) {
+                listElement.classList.add('hidden');
+                emptyElement.classList.remove('hidden');
+                return;
+            }
+            
+            listElement.classList.remove('hidden');
+            emptyElement.classList.add('hidden');
+            
+            listElement.innerHTML = contents.map((content, index) => `
+                <div class="content-item">
+                    <div class="content-item-info">
+                        <i class="fas fa-file-pdf"></i>
+                        <a href="${content.link}" target="_blank">${content.title}</a>
+                    </div>
+                    ${isAdmin ? `
+                    <div class="subject-controls">
+                        ${index > 0 ? `<button onclick="moveContent('${content.id}', 'up')" class="icon-btn move" title="رفع">
+                            <i class="fas fa-arrow-up"></i>
+                        </button>` : ''}
+                        ${index < contents.length - 1 ? `<button onclick="moveContent('${content.id}', 'down')" class="icon-btn move" title="خفض">
+                            <i class="fas fa-arrow-down"></i>
+                        </button>` : ''}
+                        <button onclick="editContent('${content.id}')" class="icon-btn edit" title="تعديل">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteContent('${content.id}')" class="icon-btn delete" title="حذف">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // فتح نافذة إضافة محتوى
+        function openAddContentModal() {
+            document.getElementById('contentModalTitle').textContent = 'إضافة محتوى جديد';
+            document.getElementById('contentForm').reset();
+            document.getElementById('contentId').value = '';
+            document.getElementById('contentSection').value = currentSection;
+            document.getElementById('contentModal').classList.add('show');
+        }
+
+        // تعديل محتوى
+        function editContent(id) {
+            const content = getContentById(currentSubjectId, currentSection, id);
+            if (!content) return;
+            
+            document.getElementById('contentModalTitle').textContent = 'تعديل المحتوى';
+            document.getElementById('contentId').value = content.id;
+            document.getElementById('contentSection').value = currentSection;
+            document.getElementById('contentTitle').value = content.title;
+            document.getElementById('contentLink').value = content.link;
+            document.getElementById('contentModal').classList.add('show');
+        }
+
+        // حفظ المحتوى
+        function handleContentSubmit(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('contentId').value;
+            const section = document.getElementById('contentSection').value;
+            const title = document.getElementById('contentTitle').value;
+            const link = document.getElementById('contentLink').value;
+            
+            if (id) {
+                // تعديل
+                updateContent(currentSubjectId, section, id, { title, link });
+            } else {
+                // إضافة
+                addContent(currentSubjectId, section, title, link);
+            }
+            
+            closeContentModal();
+            loadSectionContent(currentSection);
+        }
+
+        // حذف محتوى
+        function deleteContent(id) {
+            if (confirm('هل أنت متأكد من حذف هذا المحتوى؟')) {
+                removeContent(currentSubjectId, currentSection, id);
+                loadSectionContent(currentSection);
+            }
+        }
+
+        // تحريك المحتوى
+        function moveContent(id, direction) {
+            const contents = getSubjectContents(currentSubjectId, currentSection);
+            const index = contents.findIndex(c => c.id === id);
+            
+            if (index === -1) return;
+            
+            if (direction === 'up' && index > 0) {
+                [contents[index], contents[index - 1]] = [contents[index - 1], contents[index]];
+            } else if (direction === 'down' && index < contents.length - 1) {
+                [contents[index], contents[index + 1]] = [contents[index + 1], contents[index]];
+            }
+            
+            saveSubjectContents(currentSubjectId, currentSection, contents);
+            loadSectionContent(currentSection);
+        }
+
+        // إغلاق النافذة المنبثقة
+        function closeContentModal() {
+            document.getElementById('contentModal').classList.remove('show');
+        }
+
+        // إغلاق النافذة عند الضغط خارجها
+        window.onclick = function(event) {
+            const modal = document.getElementById('contentModal');
+            if (event.target === modal) {
+                closeContentModal();
+            }
+        }
+    </script>
+</body>
+</html>
